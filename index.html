@@ -212,6 +212,14 @@
   .add-btn:active { transform: scale(0.96); }
   .add-btn.added { background: var(--turmeric-deep); }
 
+  /* OUT OF STOCK products */
+  .card.sold-out .photo, .card.sold-out .photo-fallback { filter: grayscale(0.85); opacity: 0.55; }
+  .card.sold-out h3, .card.sold-out .price { opacity: 0.6; }
+  .card.sold-out .stepper { opacity: 0.4; pointer-events: none; }
+  .soldout-cap { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 3; }
+  .soldout-cap span { width: 130%; text-align: center; background: rgba(160,22,36,0.94); color: #fff; font-family: 'Karla', sans-serif; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.18em; padding: 10px 0; transform: rotate(-9deg); box-shadow: 0 6px 18px rgba(0,0,0,0.3); border-top: 2px solid #F7D26E; border-bottom: 2px solid #F7D26E; }
+  .add-btn:disabled { background: #9a9a92; color: #f1f1ec; cursor: not-allowed; }
+
   #cartFab {
     position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 40;
     background: var(--forest-2); color: #FBF6E4; border: none; border-radius: 999px; padding: 14px 20px;
@@ -341,7 +349,7 @@ window.__VEDAMANTRA_IMAGES__ = {"logo": "data:image/png;base64,iVBORw0KGgoAAAANS
       {id:"p10", name:"Vedic Ubtan — Bathing Powder", sizes:[{label:"100gms", price:250},{label:"250gms", price:550},{label:"500gms", price:1000},{label:"1kg", price:1850}], def:0},
       {id:"p24", name:"Shea Butter — Lip Butter (15gms)", price:250},
       {id:"p34", name:"Strawberry Lip Butter (15gms)", price:250},
-      {id:"p35", name:"Carrot Lip Butter (15gms)", price:250},
+      {id:"p35", name:"Carrot Lip Butter (15gms)", price:250, soldOut:true},
       {id:"p27", name:"Foot Butter (50gms)", price:495}
     ]},
     {cat:"Soaps", desc:"Handcrafted soaps and combo kits.", items:[
@@ -487,8 +495,9 @@ window.__VEDAMANTRA_IMAGES__ = {"logo": "data:image/png;base64,iVBORw0KGgoAAAANS
           ? '<img class="photo" src="' + IMG[p.id] + '" alt="' + p.name + '" loading="lazy">'
           : '<div class="photo-fallback">' + leafSvg() + '</div>';
         html += '' +
-          '<div class="card" data-id="' + p.id + '">' +
+          '<div class="card' + (p.soldOut ? ' sold-out' : '') + '" data-id="' + p.id + '">' +
             badgeHtml +
+            (p.soldOut ? '<div class="soldout-cap"><span>OUT OF STOCK</span></div>' : '') +
             photoHtml +
             '<div class="body">' +
               '<h3>' + p.name + '</h3>' +
@@ -500,7 +509,7 @@ window.__VEDAMANTRA_IMAGES__ = {"logo": "data:image/png;base64,iVBORw0KGgoAAAANS
                   '<span class="qty">' + pendingQty[p.id] + '</span>' +
                   '<button class="inc" aria-label="Increase">+</button>' +
                 '</div>' +
-                '<button class="add-btn">Add</button>' +
+                (p.soldOut ? '<button class="add-btn" disabled>Out of Stock</button>' : '<button class="add-btn">Add</button>') +
               '</div>' +
             '</div>' +
           '</div>';
@@ -526,6 +535,7 @@ window.__VEDAMANTRA_IMAGES__ = {"logo": "data:image/png;base64,iVBORw0KGgoAAAANS
     var card = e.target.closest('.card');
     if(!card) return;
     var id = card.getAttribute('data-id');
+    if(card.classList.contains('sold-out')) return;
     if(e.target.classList.contains('size-opt')){
       pendingSize[id] = parseInt(e.target.getAttribute('data-size'), 10);
       card.querySelectorAll('.size-opt').forEach(function(b){ b.classList.toggle('active', b === e.target); });
